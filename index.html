@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Rock Paper Scissors Lizard Spock</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #111827;
+        color: #f9fafb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 2rem 1rem;
+        background:
+          radial-gradient(ellipse at 50% 0, rgb(45 212 191 / 15%), transparent 55%),
+          #111827;
+      }
+
+      main {
+        width: min(100%, 720px);
+        text-align: center;
+      }
+
+      .eyebrow {
+        margin: 0 0 0.6rem;
+        color: #5eead4;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 7vw, 3.5rem);
+        line-height: 1.05;
+      }
+
+      .intro {
+        margin: 1rem 0 2rem;
+        color: #cbd5e1;
+      }
+
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+        gap: 0.8rem;
+      }
+
+      .choice-button {
+        min-height: 130px;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 0.55rem;
+        border: 1px solid #374151;
+        border-radius: 1rem;
+        background: #1f2937;
+        color: #f9fafb;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+      }
+
+      .choice-button:hover:not(:disabled) {
+        transform: translateY(-3px);
+        border-color: #5eead4;
+        background: #263746;
+      }
+
+      .choice-button:focus-visible {
+        outline: 3px solid #5eead4;
+        outline-offset: 3px;
+      }
+
+      .choice-button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+
+      .icon {
+        font-size: 2.8rem;
+        line-height: 1;
+      }
+
+      .result-card {
+        margin-top: 1.5rem;
+        padding: clamp(1.25rem, 5vw, 2rem);
+        display: grid;
+        align-content: center;
+        gap: 1rem;
+        border: 1px solid #374151;
+        border-radius: 1.25rem;
+        background: linear-gradient(145deg, rgb(31 41 55 / 95%), rgb(17 24 39 / 95%));
+        box-shadow: 0 20px 50px rgb(0 0 0 / 20%);
+      }
+
+      .result-card[data-result="win"] {
+        border-color: #2dd4bf;
+        box-shadow: 0 0 35px rgb(45 212 191 / 12%);
+      }
+
+      .result-card[data-result="loss"] {
+        border-color: #fb7185;
+        box-shadow: 0 0 35px rgb(251 113 133 / 10%);
+      }
+
+      .result-title {
+        margin: 0;
+        font-size: clamp(1.35rem, 4vw, 1.8rem);
+      }
+
+      .result-details,
+      .result-message {
+        margin: 0;
+        color: #cbd5e1;
+      }
+
+      .matchup {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(0.5rem, 4vw, 1.5rem);
+      }
+
+      .matchup[hidden] {
+        display: none;
+      }
+
+      .move-card {
+        min-width: 0;
+        padding: 1rem 0.5rem;
+        display: grid;
+        justify-items: center;
+        gap: 0.4rem;
+        border: 1px solid #374151;
+        border-radius: 1rem;
+        background: rgb(17 24 39 / 75%);
+      }
+
+      .move-icon {
+        font-size: clamp(2.5rem, 12vw, 4rem);
+        line-height: 1.1;
+      }
+
+      .move-label {
+        color: #94a3b8;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .move-name {
+        font-size: clamp(0.95rem, 3vw, 1.15rem);
+      }
+
+      .versus {
+        color: #5eead4;
+        font-size: 0.8rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+      }
+
+      .result-message {
+        min-height: 1.5em;
+      }
+
+      .rules-guide {
+        margin-top: 2rem;
+        padding: clamp(1.25rem, 5vw, 2rem);
+        border: 1px solid #374151;
+        border-radius: 1.25rem;
+        background: rgb(31 41 55 / 75%);
+      }
+
+      .rules-guide h2 {
+        margin: 0;
+        font-size: clamp(1.3rem, 4vw, 1.8rem);
+      }
+
+      .rules-guide p {
+        color: #cbd5e1;
+      }
+
+      .rules-guide figure {
+        margin: 1.25rem 0 0;
+      }
+
+      .rules-guide img {
+        display: block;
+        width: min(100%, 560px);
+        height: auto;
+        margin: 0 auto;
+        border-radius: 0.75rem;
+        background: #fff;
+      }
+
+      .rules-guide figcaption {
+        margin-top: 0.75rem;
+        color: #94a3b8;
+        font-size: 0.9rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">The extended game</p>
+      <h1>Rock Paper Scissors<br>Lizard Spock</h1>
+      <p class="intro">Choose your move to challenge the computer.</p>
+
+      <section class="choices" aria-label="Choose your move">
+        <button class="choice-button" type="button" data-choice="rock" aria-label="Choose Rock">
+          <span class="icon" aria-hidden="true">🪨</span>
+          <span>Rock</span>
+        </button>
+        <button class="choice-button" type="button" data-choice="paper" aria-label="Choose Paper">
+          <span class="icon" aria-hidden="true">📄</span>
+          <span>Paper</span>
+        </button>
+        <button class="choice-button" type="button" data-choice="scissors" aria-label="Choose Scissors">
+          <span class="icon" aria-hidden="true">✂️</span>
+          <span>Scissors</span>
+        </button>
+        <button class="choice-button" type="button" data-choice="lizard" aria-label="Choose Lizard">
+          <span class="icon" aria-hidden="true">🦎</span>
+          <span>Lizard</span>
+        </button>
+        <button class="choice-button" type="button" data-choice="spock" aria-label="Choose Spock">
+          <span class="icon" aria-hidden="true">🖖</span>
+          <span>Spock</span>
+        </button>
+      </section>
+
+      <section class="result-card" id="result-card" aria-live="polite" aria-atomic="true">
+        <h2 class="result-title" id="result-title">Ready?</h2>
+        <p class="result-details" id="result-details">Select one of the five icons above.</p>
+        <div class="matchup" id="matchup" hidden>
+          <div class="move-card">
+            <span class="move-icon" id="player-icon" aria-hidden="true"></span>
+            <span class="move-label">You</span>
+            <strong class="move-name" id="player-name"></strong>
+          </div>
+          <span class="versus" aria-hidden="true">VS</span>
+          <div class="move-card">
+            <span class="move-icon" id="computer-icon" aria-hidden="true"></span>
+            <span class="move-label">Computer</span>
+            <strong class="move-name" id="computer-name"></strong>
+          </div>
+        </div>
+        <p class="result-message" id="result-message"></p>
+      </section>
+
+      <section class="rules-guide" aria-labelledby="rules-heading">
+        <p class="eyebrow">Quick reference</p>
+        <h2 id="rules-heading">How the moves win</h2>
+        <p>Each move beats two others. Use the diagram to see every matchup.</p>
+        <figure>
+          <img
+            src="/rules-diagram.jpg"
+            alt="Rock beats scissors and lizard; paper beats rock and Spock; scissors beats paper and lizard; lizard beats Spock and paper; Spock beats scissors and rock."
+            loading="lazy"
+          >
+          <figcaption>The arrows point from each move to the moves it defeats.</figcaption>
+        </figure>
+      </section>
+    </main>
+
+    <script>
+      const buttons = document.querySelectorAll(".choice-button");
+      const resultCard = document.querySelector("#result-card");
+      const resultTitle = document.querySelector("#result-title");
+      const resultDetails = document.querySelector("#result-details");
+      const resultMessage = document.querySelector("#result-message");
+      const matchup = document.querySelector("#matchup");
+      const playerIcon = document.querySelector("#player-icon");
+      const playerName = document.querySelector("#player-name");
+      const computerIcon = document.querySelector("#computer-icon");
+      const computerName = document.querySelector("#computer-name");
+      const icons = {
+        rock: "🪨",
+        paper: "📄",
+        scissors: "✂️",
+        lizard: "🦎",
+        spock: "🖖",
+      };
+      const labels = {
+        win: "You win!",
+        loss: "Computer wins!",
+        tie: "It's a tie!",
+      };
+
+      async function play(choice) {
+        buttons.forEach((button) => {
+          button.disabled = true;
+        });
+        resultCard.dataset.result = "";
+        matchup.hidden = true;
+        resultTitle.textContent = "Playing…";
+        resultDetails.textContent = "The computer is choosing its move.";
+        resultMessage.textContent = "";
+
+        try {
+          const response = await fetch("/play", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ choice }),
+          });
+          const body = await response.json();
+          if (!response.ok) {
+            throw new Error(body.error || "The game request failed.");
+          }
+
+          resultTitle.textContent = labels[body.result] || "Round complete";
+          resultCard.dataset.result = body.result;
+          playerIcon.textContent = icons[body.player];
+          playerName.textContent = capitalize(body.player);
+          computerIcon.textContent = icons[body.computer];
+          computerName.textContent = capitalize(body.computer);
+          resultDetails.textContent = "Your move versus the computer's move";
+          matchup.hidden = false;
+          resultMessage.textContent = describeResult(body.player, body.computer, body.result);
+        } catch (error) {
+          resultTitle.textContent = "Couldn't play this round";
+          resultDetails.textContent = error.message || "Check your connection and try again.";
+        } finally {
+          buttons.forEach((button) => {
+            button.disabled = false;
+          });
+        }
+      }
+
+      function capitalize(choice) {
+        return choice.charAt(0).toUpperCase() + choice.slice(1);
+      }
+
+      function describeResult(player, computer, result) {
+        if (result === "tie") {
+          return "You both chose the same move.";
+        }
+        return result === "win"
+          ? `${capitalize(player)} beats ${computer}.`
+          : `${capitalize(computer)} beats ${player}.`;
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => play(button.dataset.choice));
+      });
+    </script>
+  </body>
+</html>

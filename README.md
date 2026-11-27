@@ -2,7 +2,7 @@
 
 ## Build a Rock, Paper, Scissors game from scratch with GitHub Copilot
 
-<img width="400" alt="Rock Paper Scissors image" src="./assets/Rock Paper Scissors image.png">
+![Rock Paper Scissors image](./assets/rock-paper-scissors.png)
 
 In this fun workshop, you will learn how to use GitHub Copilot to build a simple game in Python, with little to no coding experience required.
 
@@ -31,11 +31,37 @@ Filename | Description
 If you're planning to run a GitHub Copilot workshop, please review the [workshop guide](</.instructions/workshop organisers.md>) for tips and tricks to help you run a successful workshop. 
 
 
+## Running the game API
+
+Start the REST API with:
+
+```sh
+python3 api.py
+```
+
+By default, it listens on `127.0.0.1:8000`. Open that address in a browser to play using the five choice icons and view the rules diagram. The API can also be called directly with a choice in the URL:
+
+```sh
+curl -X POST http://127.0.0.1:8000/rock
+```
+
+Or send a JSON body to `/play`:
+
+```sh
+curl -X POST http://127.0.0.1:8000/play \
+  -H "Content-Type: application/json" \
+  -d '{"choice": "spock"}'
+```
+
+Successful requests return JSON containing the player's choice, the computer's choice, and a `result` of `win`, `loss`, or `tie`. The API supports rock, paper, scissors, lizard, and Spock. Choose another interface or port with `python3 api.py --host 0.0.0.0 --port 8080`.
+
+
 ## Project Structure
 
 In this project you will find: 
 
-* a `main.py` file with no contents
+* a `main.py` file for playing in the terminal
+* an `api.py` file for running the REST API
 * a devcontainer that installs CodeTour and GitHub Copilot when the Codespace is created (If you want to use Codespaces)
 * an `.instructions` folder all the instructions for this workshop.
 * an `assets` folder containing images used in this workshop documentation.
